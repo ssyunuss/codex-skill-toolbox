@@ -9,6 +9,7 @@ from delivery_tasks import ACTIONS, produce
 
 
 def main():
+    sys.stderr.reconfigure(encoding="utf8")
     parser = argparse.ArgumentParser(description=__doc__)
     checks = {"raster-output-verification", "unity-avatar-package-preflight"}
     parser.add_argument("recipe", choices=sorted(set(ACTIONS) | checks | {"delivery-workflow"}))

@@ -344,7 +344,9 @@ def produce(name,manifest,destination,requested=None,media_requirements=None,den
             raise ValueError('İstenen video yüksekliği ile iş dosyasındaki height farklı')
         jobs[0]['height']=denoise_height
     if media_requirements:bind_media_requirements(name,job,media_requirements)
-    dest=destination.absolute()
+    # Workflow steps compare resolved inputs with their staging directory.
+    # Resolve the parent so Windows short names and directory links agree.
+    dest = destination.parent.resolve(strict=True) / destination.name
     if os.path.lexists(dest):raise ValueError('Yeni bir çıktı klasörü gerekli')
     with tempfile.TemporaryDirectory(dir=dest.parent) as temporary:
         stage=Path(temporary)/'output'
