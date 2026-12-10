@@ -37,7 +37,9 @@ async def run() -> None:
                 registry = await session.call_tool("search_mcp_registry", {"public_topic": "time"})
                 assert registry.is_error and "disabled" in registry.content[0].text
                 project = await session.call_tool("search", {"query": "fixture-orchidometer", "limit": 1})
-                assert not project.is_error and Path(project.structured_content["matches"][0]["path"]) == guide
+                assert not project.is_error, project.content
+                matched_path = Path(project.structured_content["matches"][0]["path"])
+                assert matched_path.samefile(guide), (matched_path, guide)
                 for name, args in [
                     ("select_for_task", {"task": "prepare a print-and-cut sticker sheet"}),
                     ("search", {"query": "handloom weaving draft"}),
