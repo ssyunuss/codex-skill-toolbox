@@ -1,8 +1,8 @@
 # Codex Skill Toolbox
 
-[Türkçe kullanım kılavuzu](README.tr.md) · [Runnable examples](examples/) · [MIT license](LICENSE)
+[Runnable examples](examples/) · [MIT license](LICENSE)
 
-Describe the result you want in English or Turkish. The toolbox searches the skills on your machine and a catalog of 1,844 guides from 54 source repositories. It shows which guides you can open locally, where to find the others, and how to combine them for a task.
+Describe the result you want. The toolbox searches the skills on your machine and a catalog of 1,844 guides from 54 source repositories. It shows which guides you can open locally, where to find the others, and how to combine them for a task.
 
 For example, a designer preparing a sticker sheet can find the print-and-cut skill, check a PDF against the cutter SVG, and hand off both files. A weaver can turn a threading and treadling plan into a loom draft. Both workflows include inputs you can try.
 
@@ -37,7 +37,7 @@ The installer copies the guide, search program, catalog and examples into `~/.ag
 | --- | --- | --- |
 | [Print-and-cut preflight](skills/vector-print-cut-preflight/SKILL.md) | Print PDF, cut SVG and job dimensions | Alignment and geometry checks for the print handoff |
 | [Volunteer shifts](skills/volunteer-shift-planner/SKILL.md) | Shift demand and volunteer availability | A qualified roster or an infeasible-schedule report |
-| [Turkish Braille](skills/turkish-braille-embosser/SKILL.md) | Turkish plain text | Embosser-ready BRF and a Unicode proof |
+| [Braille embossing](skills/turkish-braille-embosser/SKILL.md) | Plain text for the included grade 1 table | Embosser-ready BRF and a Unicode proof |
 | [Irrigation hydraulics](skills/irrigation-network-hydraulics/SKILL.md) | EPANET pipe network scenarios | Pressures and flows for comparison |
 | [Weaving draft](skills/handloom-weaving-draft/SKILL.md) | Threading, tie-up, treadling and yarn colors | WIF draft, loom rows and a PNG drawdown |
 

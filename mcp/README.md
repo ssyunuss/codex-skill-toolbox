@@ -1,6 +1,6 @@
 # Skill Toolbox MCP server
 
-The optional stdio server exposes the same catalog as `toolbox.py` in an MCP client. A task can include Turkish or English text. Local tools work offline. They return candidates and source information that the client can inspect before it uses a skill.
+The optional stdio server exposes the same catalog as `toolbox.py` in an MCP client. Local tools work offline. They return candidates and source information that the client can inspect before it uses a skill.
 
 ## Connect Codex
 

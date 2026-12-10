@@ -1,11 +1,11 @@
 ---
 name: turkish-braille-embosser
-description: Typeset Turkish plain text as uncontracted six-dot BRF and generate a Unicode Braille proof. Use when preparing an announcement for a compatible embosser.
+description: Typeset plain text supported by the tr-g1.ctb table as uncontracted six-dot BRF and generate a Unicode Braille proof. Use when preparing an announcement for a compatible embosser.
 ---
 
-# Turkish Braille for an embosser
+# Prepare a Braille file for an embosser
 
-Confirm Turkish grade 1, six-dot cells, North American Braille ASCII (`en-us-brf.dis`), cells per line, lines per page and whether the device needs a final form feed. This profile uses CRLF line endings. Obtain the source as UTF-8 text and choose a new output directory.
+Confirm the embosser accepts the `tr-g1.ctb` grade 1 table, six-dot cells and `en-us-brf.dis` output mapping. Check the cells per line, lines per page and whether the device needs a final form feed. This profile uses CRLF line endings. Obtain the source as UTF-8 text and choose a new output directory.
 
 With Windows x86-64 and 64-bit Python, run these commands from the toolbox root. The first command downloads the pinned Windows build and required tables from the project. [Liblouis 3.35.0](https://github.com/liblouis/liblouis/releases/tag/v3.35.0)
 

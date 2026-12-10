@@ -7,7 +7,7 @@ Each folder contains synthetic inputs that you can replace. Commands below run f
 | Print and cut | [Print PDF](vector/print.pdf), [cut contours](vector/cut.svg), [millimetre plan](vector/plan.json) | [Registration overlay](vector/overlay.png) | Two closed contours on a 90 × 60 mm sheet with 0.15 mm tolerance |
 | Volunteer rota | [Workshop](shifts/workshop.json) | [Roster](shifts/roster.csv) | Three one-hour assignments with qualifications and availability |
 | Handloom | [Four-shaft pointed twill](weaving/twill.json) | [Editable WIF](weaving/twill.wif) and [drawdown](weaving/drawdown.png) | The saved WIF and 12 × 12 warp/weft crossings agree |
-| Turkish Braille | [Turkish notice](braille/notice.txt) | [Embosser BRF](braille/notice.brf) and [Unicode cells](braille/cells.txt) | Turkish grade 1 at 32 cells × 25 lines using North American Braille ASCII |
+| Braille embossing | [Sample notice](braille/notice.txt) | [Embosser BRF](braille/notice.brf) and [Unicode cells](braille/cells.txt) | Grade 1 with `tr-g1.ctb` at 32 cells × 25 lines using `en-us-brf.dis` |
 | Irrigation | [Both outlets open](irrigation/both-open.inp) and [near outlet closed](irrigation/near-closed.inp) | [Pressure head at the far outlet](irrigation/results.json) | The model changes from 18.47449 to 19.02633 metres at the far outlet |
 
 ## Run the examples

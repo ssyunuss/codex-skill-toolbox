@@ -1,6 +1,6 @@
 ---
 name: handloom-weaving-draft
-description: Turn a rising-shed treadle loom design into editable WIF, a colour drawdown PNG and Turkish pick-by-pick instructions.
+description: Turn a rising-shed treadle loom design into editable WIF, a colour drawdown PNG and pick-by-pick instructions.
 ---
 
 # Draft a rising-shed weave
@@ -14,4 +14,4 @@ python -m pip install -r skills/handloom-weaving-draft/requirements.txt
 python skills/handloom-weaving-draft/scripts/draft.py examples/weaving/twill.json weaving-result
 ```
 
-Deliver the editable `desen.wif`, `gecis-semasi.png` and Turkish `dokuma-sirasi.md`. The writer reopens the WIF, checks its threading, treadling, tie-up and colours, then verifies the centre pixel of every drawdown cell. The first pick appears at the bottom and the first warp end at the right. Yarn diameter, sett, tension, shrinkage and the physical fabric require a woven sample.
+Deliver the editable `desen.wif`, `gecis-semasi.png` and `dokuma-sirasi.md`. The writer reopens the WIF, checks its threading, treadling, tie-up and colours, then verifies the centre pixel of every drawdown cell. The first pick appears at the bottom and the first warp end at the right. Yarn diameter, sett, tension, shrinkage and the physical fabric require a woven sample.

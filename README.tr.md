@@ -1,8 +1,8 @@
 # Codex Skill Toolbox · Yerel beceri çantası
 
-[English guide](README.md) · [Çalışan örnekler](examples/) · [MIT lisansı](LICENSE)
+[Çalışan örnekler](examples/) · [MIT lisansı](LICENSE)
 
-Elde etmek istediğin sonucu Türkçe veya İngilizce yaz. Çanta, bilgisayarındaki becerileri ve 54 kaynak depodan gelen 1.844 rehberi tarar. Hangi rehberin yerelde açılabildiğini, diğerlerinin kaynağını ve bir işte birden fazla beceriyi nasıl kullanabileceğini gösterir.
+Elde etmek istediğin sonucu yaz. Çanta, bilgisayarındaki becerileri ve 54 kaynak depodan gelen 1.844 rehberi tarar. Hangi rehberin yerelde açılabildiğini, diğerlerinin kaynağını ve bir işte birden fazla beceriyi nasıl kullanabileceğini gösterir.
 
 Örneğin baskıya çıkacak bir çıkartma sayfası için baskı PDF’i ile kesim SVG’sinin hizasını kontrol edebilirsin. Bir dokuma işi için tezgâha uygun sıra listesini ve desenin önizlemesini üretebilirsin. İkisini de denemek için örnek girdiler depoda bulunuyor.
 
@@ -37,7 +37,7 @@ Kurucu rehberi, arama programını, kataloğu ve örnekleri `~/.agents/skills/ye
 | --- | --- | --- |
 | [Baskı ve kesim kontrolü](skills/vector-print-cut-preflight/SKILL.md) | Baskı PDF’i, kesim SVG’si ve iş ölçüleri | Baskıya teslim için hiza ve geometri kontrolleri |
 | [Gönüllü vardiya planı](skills/volunteer-shift-planner/SKILL.md) | Vardiya ihtiyacı ve gönüllülerin müsaitliği | Yetkinliklere uygun atama çizelgesi veya planın uygulanamadığını gösteren rapor |
-| [Türkçe Braille](skills/turkish-braille-embosser/SKILL.md) | Türkçe düz metin | Kabartma yazıcı için BRF ve Unicode kontrol kopyası |
+| [Braille baskı](skills/turkish-braille-embosser/SKILL.md) | Paketteki kabartma tablosuna uygun düz metin | Kabartma yazıcı için BRF ve Unicode kontrol kopyası |
 | [Sulama hidroliği](skills/irrigation-network-hydraulics/SKILL.md) | EPANET boru şebekesi senaryoları | Karşılaştırma için basınç ve debiler |
 | [Dokuma taslağı](skills/handloom-weaving-draft/SKILL.md) | Tahar, bağlantı, ayak sırası ve iplik renkleri | WIF taslağı, tezgâh sıraları ve PNG desen önizlemesi |
 
