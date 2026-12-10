@@ -1,0 +1,85 @@
+[WIF]
+Version=1.1
+Date=April 20, 1997
+Developers=wif@mhsoft.com
+Source Program=Local handloom draft
+Source Version=1
+
+[CONTENTS]
+COLOR PALETTE=true
+TEXT=true
+WEAVING=true
+WARP=true
+WEFT=true
+COLOR TABLE=true
+THREADING=true
+TIEUP=true
+TREADLING=true
+LIFTPLAN=false
+WARP COLORS=false
+WEFT COLORS=false
+WARP SPACING=false
+WEFT SPACING=false
+WARP THICKNESS=false
+WEFT THICKNESS=false
+NOTES=false
+
+[TEXT]
+Title=Four-shaft pointed twill
+
+[THREADING]
+1=1
+2=2
+3=3
+4=4
+5=3
+6=2
+7=1
+8=2
+9=3
+10=4
+11=3
+12=2
+
+[TIEUP]
+1=1,2
+2=2,3
+3=3,4
+4=1,4
+
+[TREADLING]
+1=1
+2=2
+3=3
+4=4
+5=3
+6=2
+7=1
+8=2
+9=3
+10=4
+11=3
+12=2
+
+[WEAVING]
+Rising Shed=true
+Treadles=4
+Shafts=4
+
+[WARP]
+Threads=12
+Color=1
+Units=centimeters
+
+[WEFT]
+Threads=12
+Color=2
+Units=centimeters
+
+[COLOR TABLE]
+1=0,91,101
+2=250,191,106
+
+[COLOR PALETTE]
+Range=0,255
+Entries=2

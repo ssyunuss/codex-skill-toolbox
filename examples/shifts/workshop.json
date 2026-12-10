@@ -1,0 +1,12 @@
+{
+  "roles": ["Guide", "Desk"],
+  "slots": [
+    {"id": "first", "start": "2026-03-14T09:00", "end": "2026-03-14T10:00", "needs": {"Guide": 1, "Desk": 1}},
+    {"id": "second", "start": "2026-03-14T10:00", "end": "2026-03-14T11:00", "needs": {"Guide": 1}}
+  ],
+  "people": [
+    {"name": "A", "roles": ["Guide"], "available": ["first", "second"], "maxConsecutive": 1},
+    {"name": "B", "roles": ["Desk"], "available": ["first"], "minShifts": 1},
+    {"name": "C", "roles": ["Guide"], "available": ["second"], "minShifts": 1}
+  ]
+}

@@ -1,0 +1,34 @@
+[TITLE]
+Synthetic greenhouse — near row isolated, constant water level
+
+[JUNCTIONS]
+;ID   Elevation_m  Withdrawal_Lps
+T     3            0
+Near  6            0
+Far   9            0.16
+
+[RESERVOIRS]
+;ID    Water_surface_elevation_m
+Tank   30
+
+[PIPES]
+;ID     From   To   Length_m   Inside_diameter_mm  C_HW  MinorK  Status
+Main   Tank   T      90       32                   140   0       OPEN
+LineA  T      Near   40       25                   140   0       CLOSED
+LineB  T      Far    90       20                   140   0       OPEN
+
+[OPTIONS]
+UNITS LPS
+HEADLOSS H-W
+DEMAND MODEL DDA
+
+[TIMES]
+DURATION 0
+
+[REPORT]
+SUMMARY YES
+STATUS YES
+NODES ALL
+LINKS ALL
+
+[END]
