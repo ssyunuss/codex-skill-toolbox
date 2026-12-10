@@ -4,3 +4,6 @@
 *.zip binary
 *.gz binary
 *.brf binary
+*.mid binary
+*.bps binary
+*.ips binary

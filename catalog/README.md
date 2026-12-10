@@ -1,18 +1,41 @@
-# Catalog provenance
+# Skill catalog provenance
 
-This snapshot lists 1,844 distinct skill guides from 54 publisher repositories. Each link addresses a specific `SKILL.md` at a 40-character Git revision. Tags describe the publisher's field and, where available, terms found in the guide's name or catalog description. A tag can help with discovery. It does not certify that a workflow ran successfully.
+The complete input index contains **18,865 unique local guide revisions**. The public catalog describes guides using publisher links, identifiers and short topic tags. The release also ships locally runnable guides under [skills](../skills/).
 
-The snapshot joins the original toolbox's content inventory and search index by publisher and normalized content digest. The builder selects subject-focused repositories and a small set of named software engineering guides, uses the original file path within each source repository, and rejects fixture paths. It deduplicates both guide content and repeated names within a publisher. For accounting, the selection covers bookkeeping, invoices, reconciliation, payroll, statements, ledgers, budgets, cash flow and freelance work.
+[Coverage for this snapshot](coverage.json) accounts for each input revision exactly once. `published` counts indexed records with a public source. `distinct_source_urls` counts the different addresses those records point to. Two historical local revisions can point to the same upstream file. `bundled` counts first-party guides present in the release. The remaining entries are reported in aggregate under `withheld`.
 
-The exported fields are the guide name, repository slug, source link, tags and normalized SHA-256. Normalization decodes UTF-8, removes the BOM, converts CRLF to LF, trims outer whitespace and encodes UTF-8. Use this normalization before comparing a downloaded file to its catalog digest. The snapshot contains bibliographic metadata. Follow its source link to read the guide and the publisher's terms. Publisher popularity, current availability of remote repositories and task success rates have not been measured by this catalog.
+The [complete identifier ledger](skill-coverage-ledger.json.gz) stores every original SHA-256 and its publication status, sorted by digest. These are the only per-record fields for withheld entries. Decompress this ordinary gzip JSON file to reconcile your own inventory without exposing guide names, paths or source links.
 
-## Rebuild from the source inventories
+The [publisher supplement](publisher-supplement.json) covers a separate set of 12 publisher and registry receipts. Two files already appear in the primary index by normalized content digest. The supplement lists the ten additional candidates' publication outcome and distinguishes a fresh content match from a historical receipt. Search reads both collections. Primary-ledger totals exclude these additional candidates.
 
-The search CLI uses the bundled JSON and Python's standard library. Maintainers with the original inventories can regenerate it using the optional `dulwich` package to inspect the local publisher checkouts read-only.
+## Reading an entry
+
+| Field | Meaning |
+| --- | --- |
+| `name`, `publisher` | Indexed guide identifier and its upstream repository or publisher domain |
+| `url`, `reference` | Link to the source and the evidence supporting it |
+| `sha256` | Digest of the normalized, indexed Markdown |
+| `upstream_sha256` | Digest of the linked original or newer publisher Markdown when it differs from the local revision |
+| `topics` | Search terms drawn from a controlled vocabulary and broad publisher subjects |
+
+A `verified_git_guide` points to a Markdown file at a fixed Git commit. The builder matches the file's normalized bytes against a local Git object or an anonymously retrieved upstream document. It checks public visibility of the repository revision with a committed file. A `publisher_document` links to the publisher's verified document. A `publisher_package` links to a publisher archive whose guide was verified without executing or extracting its files. A `publisher_updated_document` is a live document on the original publisher domain whose guide name still matches and whose current digest differs.
+
+For digest comparisons, decode UTF-8, remove the BOM, convert CRLF to LF, trim outer whitespace, encode UTF-8 and compute SHA-256. Opening a source or running its workflow can require an application, account or additional dependencies. The catalog verifies provenance. It does not measure success rates, popularity or the current availability of every external service.
+
+## How the snapshot is built
+
+1. Enumerate every revision in the input index. Locate its publisher evidence using the content inventories, checkout paths, historical intake receipts, and recorded metadata-normalization relationships.
+2. Check the indexed file's digest. Review publication eligibility using the declared purpose, source, path and Markdown. For a linked upstream revision with different bytes, check the upstream content as well. Exclusions from independent review apply to alternate local revisions of the same source target.
+3. Verify the upstream reference. Include confirmed public guides across publishers and subjects. Record unresolved or unsuitable revisions by aggregate reason. The released JSON contains metadata and public source addresses.
+4. Discover installed guides separately at runtime. Search retains matching alternatives, while selection prefers a readable local copy when a relevant namesake exists.
+
+## Building from the original inventories
+
+The search CLI uses the bundled JSON and Python's standard library. The catalog maintenance command needs `dulwich`, the historical source inventories and publisher checkouts, plus network access to verify upstream availability.
 
 ```sh
-python tools/build_catalog.py --inventory CONTENT_INVENTORY.csv --index SEARCH_INDEX.json --publisher-reports PUBLISHER_REPORTS --verify-checkouts --output catalog/skills.json
+python tools/build_catalog.py --inventory CONTENT_INVENTORY.csv --additional-inventory EXTENDED_INVENTORY.csv --index SEARCH_INDEX.json --evidence-dir EVIDENCE_DIRECTORY --bundle-root skills --output catalog
 python -B -m unittest discover -s tests -p test_catalog.py
 ```
 
-`--publisher-reports` accepts optional commit and path evidence. With `--verify-checkouts`, the builder checks the upstream origin and compares the committed file contents to the indexed digest. Without a verified revision the builder can generate a default-branch link for local exploration. The published snapshot's tests require an immutable revision for every guide.
+The build writes [skills.json](skills.json), [coverage.json](coverage.json) and the [identifier ledger](skill-coverage-ledger.json.gz). Public hosts can move or update their content, so a later build can produce different coverage.

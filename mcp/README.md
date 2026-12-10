@@ -35,14 +35,16 @@ If you start Codex with a custom `CODEX_HOME`, pass that directory to the server
 | --- | --- | --- |
 | `select_for_task` | `task`, optional `limit` and `offset` | The local selector's recommended skills and match evidence |
 | `search` | `query`, optional `limit` and `offset` | Ranked local catalog entries |
+| `search_all` | `query`, optional `limit` and `offset` | Separate result pages for skills, official servers, community repositories, and Docker products |
+| `search_mcp_catalog` | `query`, optional `source` (`all`, `registry`, `community`, or `docker`), `limit`, `offset` | Offline MCP entries with controlled topics and public origin links |
 | `list_configured_servers` | None | Names and enabled flags from the user's `$CODEX_HOME/config.toml`, defaulting to `~/.codex/config.toml` |
-| `search_mcp_registry` | `public_topic`, optional `limit` and `cursor` | Server names, versions, publisher descriptions and the next page cursor from the official registry |
+| `search_mcp_registry` | `public_topic`, optional `limit` and `cursor` | Current versions of cataloged server entries from the official registry |
 
 An enabled flag describes a configuration entry. Confirm a connection by calling a tool on that server. Lookup tools paginate with `next_offset` locally and `next_cursor` online.
 
 To include project-specific skills, launch the stdio server with your project as its working directory. The initial directory depends on the MCP client. The selector searches for `.agents/skills` there and in parent directories up to the repo root or your home, then includes your personal and bundled skills.
 
-To enable online discovery, append `--enable-registry` **after the server path** in the registration command. When you ask for a public topic such as “time”, this tool sends that topic and its pagination parameters to the [official MCP Registry](https://registry.modelcontextprotocol.io/). Local skill selection never triggers this request. Registry results are publisher-provided leads for investigation.
+To enable online discovery, append `--enable-registry` **after the server path** in the registration command. When you ask for a public topic such as “time”, this tool sends that topic and its pagination parameters to the [official MCP Registry](https://registry.modelcontextprotocol.io/). Returned server IDs must be present in the distributed snapshot. A page may contain zero approved results and still have a continuation cursor. Local skill selection never triggers this request.
 
 ## Test the stdio connection
 

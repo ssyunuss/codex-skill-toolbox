@@ -1,3 +1,5 @@
+import collections
+import gzip
 import json
 import subprocess
 import sys
@@ -13,18 +15,63 @@ import toolbox
 class CatalogTest(unittest.TestCase):
     def test_snapshot_provenance_and_unique_guides(self):
         rows = json.loads(toolbox.CATALOG.read_text(encoding="utf-8"))
-        self.assertGreater(len(rows), 1000)
-        self.assertGreater(len({r["publisher"] for r in rows}), 40)
+        coverage = json.loads((toolbox.CATALOG.parent / "coverage.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(rows), coverage["published"])
+        self.assertEqual(len(rows) + coverage["bundled"] + sum(coverage["withheld"].values()), coverage["input_unique"])
+        self.assertEqual(sum(coverage["reference_types"].values()), len(rows))
         self.assertEqual(len(rows), len({r["sha256"] for r in rows}))
-        self.assertEqual(len(rows), len({(r["publisher"], r["name"].casefold()) for r in rows}))
         for row in rows:
-            self.assertEqual(set(row), {"name", "topics", "publisher", "sha256", "url"})
+            required = {"name", "topics", "publisher", "sha256", "url", "reference"}
+            self.assertTrue(required <= set(row) <= required | {"upstream_sha256"})
             url = urlsplit(row["url"])
-            self.assertEqual((url.scheme, url.netloc), ("https", "github.com"))
-            self.assertTrue(url.path.startswith("/" + row["publisher"] + "/blob/"))
-            self.assertRegex(url.path, r"/blob/[0-9a-f]{40}/(?:[^/]+/)*SKILL\.md$")
+            self.assertEqual(url.scheme, "https")
+            if row["reference"] == "verified_git_guide":
+                self.assertEqual(url.netloc, "github.com")
+                self.assertTrue(url.path.startswith("/" + row["publisher"] + "/blob/"))
+                self.assertRegex(url.path.lower(), r"/blob/[0-9a-f]{40}/.+\.md$")
+            else:
+                self.assertIn(row["reference"], {"publisher_document", "publisher_updated_document", "publisher_package"})
+                self.assertEqual(url.hostname, row["publisher"])
             self.assertRegex(row["sha256"], r"^[a-f0-9]{64}$")
-            self.assertTrue(row["topics"])
+            if "upstream_sha256" in row:
+                self.assertRegex(row["upstream_sha256"], r"^[a-f0-9]{64}$")
+            self.assertIsInstance(row["topics"], list)
+
+    def test_complete_identifier_ledger(self):
+        folder = toolbox.CATALOG.parent
+        coverage = json.loads((folder / "coverage.json").read_text(encoding="utf-8"))
+        raw = (folder / "skill-coverage-ledger.json.gz").read_bytes()
+        self.assertEqual(raw[4:8], b"\0\0\0\0")
+        ledger = json.loads(gzip.decompress(raw))
+        self.assertEqual(ledger["fields"], ["sha256", "status"])
+        records = ledger["records"]
+        self.assertEqual(records, sorted(records))
+        self.assertEqual(len(records), coverage["input_unique"])
+        self.assertEqual(len(dict(records)), len(records))
+        for digest, status in records:
+            self.assertRegex(digest, r"^[a-f0-9]{64}$")
+        counts = collections.Counter(status for digest, status in records)
+        self.assertEqual(dict(counts), {**coverage["withheld"], **coverage["reference_types"],
+                                       "bundled": coverage["bundled"]})
+        public = {sha: state for sha, state in records if state in coverage["reference_types"]}
+        items = json.loads(toolbox.CATALOG.read_text(encoding="utf-8"))
+        self.assertEqual(public, {row["sha256"]: row["reference"] for row in items})
+
+    def test_publisher_supplement_is_searchable_and_deduplicated(self):
+        folder = toolbox.CATALOG.parent
+        data = json.loads((folder / "publisher-supplement.json").read_text(encoding="utf-8"))
+        local_ids = {r[0] for r in json.loads(gzip.decompress(
+            (folder / "skill-coverage-ledger.json.gz").read_bytes()))["records"]}
+        self.assertTrue(set(data["overlap_sha256"]) <= local_ids)
+        self.assertEqual(data["input_receipts"], data["overlap_with_primary"] + data["additional_candidates"])
+        self.assertEqual(data["additional_candidates"], data["published"] + data["withheld"] + data["duplicate_receipts"])
+        self.assertEqual(sum(data["verification"].values()), data["published"])
+        self.assertFalse({r["sha256"] for r in data["items"]} & local_ids)
+        for row in data["items"]:
+            with self.subTest(guide=row["name"]):
+                self.assertEqual(urlsplit(row["url"]).hostname, row["publisher"])
+                matches = toolbox.search_skills(row["name"], limit=100, skills_dirs=[])["matches"]
+                self.assertIn(row["sha256"], {r["sha256"] for r in matches})
 
     def test_route_real_queries(self):
         expected = {
@@ -64,7 +111,8 @@ class CatalogTest(unittest.TestCase):
             local = [r for r in selected["matches"] if r["name"] == "pdf"]
             self.assertEqual([r["path"] for r in local], [str((project / "pdf" / "SKILL.md").resolve())])
             self.assertEqual(toolbox.search_skills("privatebodyterm", skills_dirs=roots)["total"], 0)
-            self.assertEqual(toolbox.search_skills("incomplete", skills_dirs=roots)["total"], 0)
+            self.assertFalse(any(r["source"] == "installed" for r in
+                                 toolbox.search_skills("incomplete", limit=5000, skills_dirs=roots)["matches"]))
 
     def test_pagination_empty_and_parameters(self):
         first = toolbox.search_skills("Blender", limit=3, skills_dirs=[])

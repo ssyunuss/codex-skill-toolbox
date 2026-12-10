@@ -1,14 +1,17 @@
 """Expose the portable skill catalog over the Model Context Protocol."""
 
 import argparse
+from collections import OrderedDict
 import json
 import os
 from pathlib import Path
 import re
+import secrets
 import subprocess
 import sys
+from threading import Lock
 import tomllib
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from urllib.error import URLError
 from urllib.parse import urlencode
 from urllib.request import urlopen
@@ -20,6 +23,9 @@ from pydantic import Field
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import mcp_catalog
+
 REGISTRY = "https://registry.modelcontextprotocol.io/v0.1/servers"
 LOCAL = ToolAnnotations(read_only_hint=True, destructive_hint=False,
                         idempotent_hint=True, open_world_hint=False)
@@ -29,22 +35,25 @@ PageSize = Annotated[int, Field(ge=1, le=100)]
 Offset = Annotated[int, Field(ge=0)]
 
 
-def catalog(action: str, query: str, limit: int, offset: int) -> dict[str, Any]:
+def catalog(action: str, query: str, limit: int, offset: int,
+            program: str = "toolbox.py") -> dict[str, Any]:
     if not query.strip() or "\x00" in query:
         raise ToolError("Provide a nonempty task or search phrase.")
-    command = [sys.executable, "-B", "-X", "utf8", str(ROOT / "toolbox.py"), action,
+    command = [sys.executable, "-B", "-X", "utf8", str(ROOT / program), action,
                "--json", "--limit", str(limit), "--offset", str(offset), "--", query]
     try:
         result = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True,
                                 timeout=45, encoding="utf-8", check=True)
         return json.loads(result.stdout)
     except (subprocess.SubprocessError, OSError, UnicodeError, ValueError):
-        raise ToolError("Local catalog unavailable. Run toolbox.py directly for diagnostics.") from None
+        raise ToolError(f"Local catalog unavailable. Run {program} directly for diagnostics.") from None
 
 
 def build_server(enable_registry: bool) -> MCPServer:
+    cursors = OrderedDict()
+    cursor_lock = Lock()
     server = MCPServer("skill-toolbox", instructions=(
-        "Use select_for_task or search with local task text. Use the online registry only "
+        "Use search_all to find complementary skills and MCP references for local task text. Use the online registry only "
         "when a person asks to look up a particular public topic. No tool installs skills or servers."
     ))
 
@@ -57,6 +66,19 @@ def build_server(enable_registry: bool) -> MCPServer:
     def search(query: Query, limit: PageSize = 8, offset: Offset = 0) -> dict[str, Any]:
         """Search the local catalog by keywords and return ranked entries."""
         return catalog("search", query, limit, offset)
+
+    @server.tool(annotations=LOCAL)
+    def search_all(query: Query, limit: PageSize = 8, offset: Offset = 0) -> dict[str, Any]:
+        """Search skills, official MCP entries, community MCP repositories and Docker MCP products offline."""
+        return catalog("search", query, limit, offset, "lookup.py")
+
+    @server.tool(annotations=LOCAL)
+    def search_mcp_catalog(query: Query, source: Literal["all", "registry", "community", "docker"] = "all",
+                           limit: PageSize = 8, offset: Offset = 0) -> dict[str, Any]:
+        """Search the bundled MCP reference snapshots offline. Use next_offset for further results."""
+        if not query.strip():
+            raise ToolError("Provide a capability or public server identifier.")
+        return mcp_catalog.lookup(query, source=source, limit=limit, offset=offset)
 
     @server.tool(annotations=LOCAL)
     def list_configured_servers() -> dict[str, Any]:
@@ -85,7 +107,8 @@ def build_server(enable_registry: bool) -> MCPServer:
 
         Only available with --enable-registry. Send a short public topic such as
         'time' or 'spreadsheets'. Keep private task text and identifying details local.
-        The results contain publisher-supplied descriptions. Use next_cursor for another page.
+        Lists live versions of entries included in the bundled public catalog.
+        Use next_cursor for another registry page, including after a filtered, empty page.
         """
         if not enable_registry:
             raise ToolError("Online registry search is disabled. Start the server with --enable-registry.")
@@ -94,18 +117,30 @@ def build_server(enable_registry: bool) -> MCPServer:
             raise ToolError("Provide a short public topic such as time, C++, or spreadsheets.")
         params = {"search": topic, "version": "latest", "limit": str(limit)}
         if cursor is not None:
-            if not cursor or any(not c.isprintable() for c in cursor):
-                raise ToolError("Use the next_cursor value from a previous registry page.")
-            params["cursor"] = cursor
+            with cursor_lock:
+                saved = cursors.get(cursor)
+            if saved is None or saved[0] != topic:
+                raise ToolError("Use the next_cursor from an earlier page for this topic in this session.")
+            params["cursor"] = saved[1]
         try:
             with urlopen(REGISTRY + "?" + urlencode(params), timeout=15) as response:
                 data = json.load(response)
             matches = []
             for item in data["servers"]:
                 record = item["server"]
-                matches.append({k: record[k] for k in ("name", "version", "description") if k in record})
-            return {"registry": REGISTRY, "matches": matches,
-                    "next_cursor": data["metadata"].get("nextCursor")}
+                topics = mcp_catalog.registry_topics().get(record["name"])
+                version = record.get("version", "")
+                if topics is not None and re.fullmatch(r"v?\d{1,8}(?:\.\d{1,8}){0,4}(?:[-+][A-Za-z0-9.-]{1,24})?", version):
+                    matches.append({"name": record["name"], "version": version, "topics": topics})
+            upstream_cursor = data["metadata"].get("nextCursor")
+            continuation = None
+            if upstream_cursor:
+                continuation = secrets.token_urlsafe(18)
+                with cursor_lock:
+                    cursors[continuation] = (topic, upstream_cursor)
+                    if len(cursors) > 1024:
+                        cursors.popitem(last=False)
+            return {"registry": REGISTRY, "matches": matches, "next_cursor": continuation}
         except (URLError, OSError, ValueError, KeyError, TypeError):
             raise ToolError("The official registry is unavailable or returned an invalid page.") from None
 

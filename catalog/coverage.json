@@ -1,0 +1,21 @@
+{
+  "input_unique": 18865,
+  "published": 17398,
+  "bundled": 17,
+  "published_distinct_names": 14143,
+  "distinct_source_urls": 17246,
+  "publishers": 660,
+  "repositories": 657,
+  "reference_types": {
+    "verified_git_guide": 17393,
+    "publisher_updated_document": 2,
+    "publisher_package": 1,
+    "publisher_document": 2
+  },
+  "normalized_upstream_variants": 254,
+  "withheld": {
+    "nonpublishable_metadata": 11,
+    "restricted_destination_or_subject": 1373,
+    "unresolved_source_or_content": 66
+  }
+}

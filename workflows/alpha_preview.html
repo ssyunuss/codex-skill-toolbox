@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body { margin: 0; background: #faf7f2; color: #302323; font: 1rem/1.5 system-ui,sans-serif }
+  main { width: min(100% - 2rem, 48rem); margin: clamp(1.1rem,4vw,3.5rem) auto }
+  header, .controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem 1rem }
+  header { margin-bottom: 1rem; align-items: baseline }
+  h1 { font: 500 clamp(2.1rem,6vw,3.7rem)/1.05 Georgia,serif; letter-spacing: -.06em; margin: 0 }
+  a { color: #71313d; font-weight: 600; text-underline-offset: .2rem }
+  .stage { display: grid; place-items: center; min-height: 12rem; border-radius: .75rem; border: 1px solid #30232324; overflow: hidden }
+  .stage[data-background="clear"] { background-color: transparent; background-image: conic-gradient(#dbd6cf 25%,#eeeae4 0 50%,#dbd6cf 0 75%,#eeeae4 0); background-size: 24px 24px }
+  .stage[data-background="light"] { background: #faf0e0 }
+  .stage[data-background="dark"] { background: #221b23 }
+  .stage img,.stage canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: 70vh }
+  .controls { margin: 1rem 0; align-items: end }
+  button { color: inherit; font: inherit; min-height: 2.75rem; cursor: pointer; border-radius: .45rem; border: 1px solid #b9ada3; background: #fffaf4; padding: .5rem .85rem }
+  button:focus-visible,a:focus-visible { outline: 3px solid #116877; outline-offset: 3px }
+  .motion { background: #422a2e; color: #fff9f1; border-color: #422a2e; min-width: 7.5rem }
+  .swatches label { display: flex; align-items: center; gap: .3rem; font-size: .9rem }
+  button:disabled { opacity: .65; cursor: wait }
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0 }
+  legend { font-size: .83rem; color: #5f514a; margin-bottom: .25rem }
+  .swatches { display: flex; flex-wrap: wrap; gap: .35rem }
+  .swatches button[aria-pressed="true"] { background: #e9dbd0; border-color: #5f4238; box-shadow: inset 0 0 0 1px #5f4238 }
+  @media(max-width: 26rem) { main { width: calc(100% - 1.25rem) } .controls { align-items: flex-start; flex-direction: column } }
+</style>
+<main>
+  <header><h1>{{TITLE}}</h1><a id="download" download="animated.webp" hidden>WebP indir</a></header>
+  <div class="stage" id="stage" data-background="clear" role="img" aria-label="{{TITLE}}">
+    <img id="poster" alt="" width="{{WIDTH}}" height="{{HEIGHT}}" src="data:image/png;base64,{{POSTER}}">
+    <canvas id="preview" width="{{WIDTH}}" height="{{HEIGHT}}" hidden></canvas>
+  </div>
+  <div class="controls">
+    <button class="motion" type="button" id="motion" disabled>Oynat</button>
+    <fieldset><legend>Arka plan</legend><div class="swatches">
+      <button type="button" data-swatch="clear" aria-pressed="true">Şeffaf</button>
+      <button type="button" data-swatch="light" aria-pressed="false">Açık</button>
+      <button type="button" data-swatch="dark" aria-pressed="false">Koyu</button>
+      <label>Özel renk <input type="color" id="color" value="#427678"></label>
+    </div></fieldset>
+  </div>
+  <p role="status" id="notice" hidden></p>
+  <noscript>Animasyon denetimleri için JavaScript’i etkinleştirin.</noscript>
+</main>
+<script type="application/octet-stream" id="asset">{{ANIMATED}}</script>
+<script>
+"use strict";
+const stage = document.querySelector("#stage");
+const screenCanvas = document.querySelector("#preview");
+const context = screenCanvas.getContext("2d");
+const motion = document.querySelector("#motion");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const frames = [];
+let generation = 0, colorProfile = null;
+let playing = false, frameIndex = -1, position = 0, cycle = 0, lastTick = 0, timer = 0;
+for (const choice of document.querySelectorAll("[data-swatch]")) {
+  choice.addEventListener("click", () => {
+    stage.style.removeProperty("background");
+    stage.dataset.background = choice.dataset.swatch;
+    for (const button of document.querySelectorAll("[data-swatch]"))
+      button.setAttribute("aria-pressed", String(button === choice));
+  });
+}
+const tint = document.querySelector("#color");
+function customBackground() {
+  stage.dataset.background = "custom";
+  stage.style.background = tint.value;
+  for (const button of document.querySelectorAll("[data-swatch]")) button.setAttribute("aria-pressed", "false");
+}
+tint.addEventListener("input", customBackground);
+tint.addEventListener("click", customBackground);
+
+function setPlaying(next) {
+  cancelAnimationFrame(timer);
+  generation++;
+  playing = next;
+  motion.textContent = playing ? "Duraklat" : "Oynat";
+  if (playing) { lastTick = performance.now(); timer = requestAnimationFrame(tick); }
+}
+function frameAt(time) {
+  let lo=0, hi=frames.length-1;
+  while (lo<hi) {
+    const mid=Math.floor((lo+hi)/2);
+    if (frames[mid].end>time) hi=mid; else lo=mid+1;
+  }
+  return lo;
+}
+async function displayFrame(index, generationAtStart) {
+  const frame = frames[index];
+  const header = new Uint8Array([82,73,70,70,0,0,0,0,87,69,66,80]);
+  const parts = colorProfile ? [colorProfile.header,colorProfile.chunk,frame.payload] : [frame.payload];
+  new DataView(header.buffer).setUint32(4,4+parts.reduce((sum,part)=>sum+part.length,0),true);
+  const url = URL.createObjectURL(new Blob([header,...parts],{type:"image/webp"}));
+  const still = new Image();
+  try {
+    still.src=url;
+    await still.decode();
+    if (generationAtStart !== generation) return;
+    context.clearRect(0,0,screenCanvas.width,screenCanvas.height);
+    context.drawImage(still,0,0);
+    frameIndex=index;
+  } finally { URL.revokeObjectURL(url); }
+}
+async function tick(now) {
+  const session = generation;
+  position = (position + Math.max(0, now - lastTick)) % cycle;
+  lastTick = now;
+  const next = frameAt(position);
+  try {
+    if (next !== frameIndex) await displayFrame(next,session);
+    if (session === generation && playing) timer=requestAnimationFrame(tick);
+  } catch { failed(); }
+}
+motion.addEventListener("click", () => setPlaying(!playing));
+reduced.addEventListener("change", event => { if (event.matches && playing) setPlaying(false); });
+function unsigned24(bytes, index) {
+  return bytes[index] + 256 * bytes[index + 1] + 65536 * bytes[index + 2];
+}
+async function loadFrames() {
+  const asset = document.querySelector("#asset");
+  const bytes = Uint8Array.from(atob(asset.textContent.trim()), ch => ch.charCodeAt(0));
+  asset.remove();
+  const download = document.querySelector("#download");
+  download.href = URL.createObjectURL(new Blob([bytes], {type:"image/webp"}));
+  download.hidden = false;
+  // Each verified ANMF in this package is a full replacement frame. Decode the
+  // visible frame on demand so long sequences do not allocate one RGBA canvas per frame.
+  const buffer = new DataView(bytes.buffer);
+  let stillHeader;
+  for (let i=12; i+8<=bytes.length;) {
+    const name=String.fromCharCode(...bytes.subarray(i,i+4));
+    const size=buffer.getUint32(i+4,true);
+    const start=i+8,end=start+size;
+    if (end>bytes.length) throw new Error("Eksik WebP verisi.");
+    if (name==="VP8X") {
+      stillHeader=bytes.slice(i,end);
+      stillHeader[8] &= ~2;
+    } else if (name==="ICCP") {
+      colorProfile={header:stillHeader,chunk:bytes.subarray(i,end+size%2)};
+    } else if (name==="ANMF") {
+      cycle+=unsigned24(bytes,start+12);
+      frames.push({end:cycle,payload:bytes.subarray(start+16,end)});
+    }
+    i=end+size%2;
+  }
+  if (!frames.length || !cycle) throw new Error("Animasyon kareleri okunamadı.");
+  await displayFrame(0,generation);
+  screenCanvas.hidden = false;
+  document.querySelector("#poster").hidden = true;
+  motion.disabled = false;
+  setPlaying(!reduced.matches);
+}
+function failed() {
+  setPlaying(false);
+  motion.disabled = true;
+  document.querySelector("#poster").hidden = false;
+  screenCanvas.hidden = true;
+  const notice = document.querySelector("#notice");
+  notice.textContent = "Animasyon bu tarayıcıda açılamadı. Durgun görünümü inceleyebilir veya WebP dosyasını indirebilirsiniz.";
+  notice.hidden = false;
+}
+loadFrames().catch(failed);
+</script>
+</html>

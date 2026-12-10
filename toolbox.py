@@ -19,6 +19,9 @@ CATALOG = ROOT / "catalog" / "skills.json"
 GROUPS = """
 3d 3b
 accounting muhasebe
+agriculture tarim
+analytics analitik analiz analysis
+architecture mimari
 accessibility erisilebilirlik a11y
 animation animasyon animate
 anime
@@ -28,6 +31,7 @@ bookkeeping
 budget butce butceleme budgeting
 braille brayl kabartma
 calendar takvim
+code kod kodlama programming
 client musteri clients
 clothing kiyafet clothes
 comics comic cizgiroman manga manhwa
@@ -43,6 +47,10 @@ education egitim okul
 ecommerce eticaret
 engineering muhendislik
 finance finans
+contract sozlesme contracts
+delivery teslim teslimat
+documentation dokumantasyon belgeleme
+email eposta mail
 flow debi akis
 font fonts yazi-tipi
 freelance freelancer freelancers
@@ -61,9 +69,11 @@ layout yerlesim mizanpaj
 label etiket labels sticker stickers
 ledger defter
 lesson ders lessons
+law hukuk legal hukuki
 logo amblem
 mapping harita haritalama
 marketing pazarlama
+mathematics matematik algebra cebir
 mesh geometri
 mobile mobil
 modeling modelleme modelle modelling
@@ -72,15 +82,20 @@ network ag sebeke
 notes notlar
 ocr tesseract
 payroll bordro
+photography fotografcilik
+physics fizik
 planning planlama
 pipe boru pipes
 presentation sunum pptx slides powerPoint
 print baski printing
 pressure basinc
 product urun
+project proje projects
 reconciliation mutabakat reconcile
 rendering render renders
 report rapor reporting reports
+review inceleme incele denetim
+recipe tarif yemek
 research arastirma
 retail perakende
 rigging rig iskelet
@@ -91,13 +106,17 @@ shift vardiya nobet shifts
 software yazilim
 spreadsheet tablo xlsx excel spreadsheets
 strategy strateji
+statistics istatistik statistical
 subtitle altyazi subtitles
 teaching ogretim
+text metin
 testing test tests
+unit birim
 texture doku textures
 timeline zaman-cizelgesi
 translation ceviri cevir translate translating translator
 turkish turkce
+travel seyahat seyahatname
 typesetting dizgi lettering typeset
 typography tipografi
 vector vektor
@@ -138,8 +157,11 @@ TR_ENDINGS = ("larinda", "lerinde", "larini", "lerini", "lardan", "lerden", "sin
 PHRASES = {"cizgi roman": "comics", "yazi tipi": "font", "optik karakter tanima": "ocr",
            "boru hatti": "pipe hydraulics", "is akisi": "workflow", "zaman cizelgesi": "timeline"}
 PHRASE_PATTERN = re.compile(r"\b(?:" + "|".join(PHRASES) + r")\b")
+TECHNOLOGIES = set("python javascript typescript dart rust julia swift kotlin golang csharp ruby java "
+                   "pdf ocr blender unity excel react vue angular postgres redis terraform docker".split())
 
 
+@lru_cache(maxsize=4096)
 def tokens(value):
     value = folding(value)
     value = re.sub(r"\b(?:e[ -]ticaret|e[ -]commerce)\b", "ecommerce", value)
@@ -230,9 +252,23 @@ def installed_rows(skills_dirs):
 @lru_cache(maxsize=1)
 def catalog_rows():
     data = json.loads(CATALOG.read_text(encoding="utf-8"))
-    return [({"name": item["name"], "publisher": item["publisher"], "url": item["url"],
-              "topics": item["topics"], "source": "catalog"}, tokens(" ".join(item["topics"])))
-            for item in data]
+    supplement = CATALOG.with_name("publisher-supplement.json")
+    if supplement.is_file():
+        data.extend(json.loads(supplement.read_text(encoding="utf-8"))["items"])
+    return [(dict(item, source="catalog"), tokens(" ".join(item["topics"]))) for item in data]
+
+
+@lru_cache(maxsize=1)
+def catalog_index():
+    """Index the snapshot once per Python process, preserving all publisher alternatives."""
+    lookup = {}
+    names = []
+    for idx, (item, terms) in enumerate(catalog_rows()):
+        name_words = tokens(item["name"])
+        names.append(name_words)
+        for word in name_words | terms:
+            lookup.setdefault(word, []).append(idx)
+    return lookup, names
 
 
 def ranked(query, skills_dirs):
@@ -240,8 +276,14 @@ def ranked(query, skills_dirs):
     if not wanted:
         return []
     entries = []
-    frequency = Counter()
-    for item, terms in [*installed_rows(skills_dirs), *catalog_rows()]:
+    lookup, names = catalog_index()
+    frequency = Counter({word: len(lookup.get(word, ())) for word in wanted})
+    candidate_ids = {idx for word in wanted for idx in lookup.get(word, ())}
+    for idx in sorted(candidate_ids):
+        item, terms = catalog_rows()[idx]
+        name_words = names[idx]
+        entries.append((item, name_words, terms, wanted.intersection(name_words | terms)))
+    for item, terms in installed_rows(skills_dirs):
         name_words = tokens(item["name"])
         # Publisher-wide context is a weaker signal than the guide identifier.
         common = wanted.intersection(name_words | terms)
@@ -258,6 +300,11 @@ def ranked(query, skills_dirs):
         matched_name = common & name_words
         score = sum(weights[w] * (3 if w in matched_name else 1) for w in common)
         score += 2.5 * len(common) / len(wanted)
+        # Explicit tools/languages constrain technical requests. For example,
+        # a Dart unit-testing guide should not outrank a Python-specific match.
+        required_tech = wanted & TECHNOLOGIES
+        if required_tech:
+            score *= 0.35 + 0.65 * len(common & required_tech) / len(required_tech)
         if item["source"] == "installed":
             score += 0.65
         if exact == folding(item["name"]) or (name_words == wanted and wanted):

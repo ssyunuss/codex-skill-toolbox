@@ -1,0 +1,6 @@
+fontTools==4.63.0
+freetype-py==2.5.1
+Pillow==12.2.0
+ufo2ft==3.11.0
+ufoLib2==0.19.1
+uharfbuzz==0.57.0

@@ -1,0 +1,52 @@
+{
+  "individuals": 2,
+  "families": 1,
+  "sharedNamePairs": [
+    {
+      "people": [
+        {
+          "id": "I1",
+          "names": [
+            "Taylor /Example/"
+          ],
+          "births": [
+            {
+              "DATE": "1800",
+              "PLAC": "Sample Harbour"
+            }
+          ],
+          "families": [
+            "F1"
+          ]
+        },
+        {
+          "id": "I2",
+          "names": [
+            "Taylor /Example/"
+          ],
+          "births": [
+            {
+              "DATE": "1832",
+              "PLAC": "Sample Ridge"
+            }
+          ],
+          "families": [
+            "F1"
+          ]
+        }
+      ],
+      "families": {
+        "F1": [
+          {
+            "role": "HUSB",
+            "id": "I1"
+          },
+          {
+            "role": "CHIL",
+            "id": "I2"
+          }
+        ]
+      }
+    }
+  ]
+}

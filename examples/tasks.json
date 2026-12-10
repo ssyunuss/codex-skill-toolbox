@@ -1,0 +1,7 @@
+{
+  "tasks": [
+    {"id": "drawdown", "request": "Create a weaving draft and a PNG drawdown"},
+    {"id": "labels", "request": "Check a PDF sticker sheet and its SVG cut lines"},
+    {"id": "handoff", "request": "Prepare the production handoff checklist", "dependsOn": ["drawdown", "labels"]}
+  ]
+}

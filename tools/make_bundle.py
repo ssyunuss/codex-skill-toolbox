@@ -12,9 +12,11 @@ def main():
     args = parser.parse_args()
     raw = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
     paths = [p.decode("utf8") for p in raw.split(b"\0") if p]
-    roots = {"SKILL.md", "toolbox.py", "LICENSE", "README.md", "README.tr.md",
-             "CONTRIBUTING.md", "tools/prepare_runtime.py", "tools/check_examples.py"}
-    prefixes = ("catalog/", "skills/", "mcp/", "examples/", "toolbox_core/")
+    roots = {"SKILL.md", "toolbox.py", "mcp_catalog.py", "lookup.py", "selection_batch.py",
+             "LICENSE", "README.md", "README.tr.md",
+             "CONTRIBUTING.md", "tools/prepare_runtime.py", "tools/prepare_specialty.py",
+             "tools/check_examples.py"}
+    prefixes = ("catalog/", "skills/", "mcp/", "examples/", "workflows/", "toolbox_core/")
     files = sorted(p for p in paths if p in roots or p.startswith(prefixes))
     text = "\n".join(files) + "\n"
     target = ROOT / "bundle-files.txt"

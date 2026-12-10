@@ -1,23 +1,36 @@
 # Codex Skill Toolbox · Yerel beceri çantası
 
-[Çalışan örnekler](examples/) · [MIT lisansı](LICENSE)
+[ZIP olarak indir](https://github.com/ssyunuss/codex-skill-toolbox/archive/refs/heads/main.zip) · [Çalışan örnekler](examples/) · [MIT lisansı](LICENSE)
 
-Elde etmek istediğin sonucu yaz. Çanta, bilgisayarındaki becerileri ve 54 kaynak depodan gelen 1.844 rehberi tarar. Hangi rehberin yerelde açılabildiğini, diğerlerinin kaynağını ve bir işte birden fazla beceriyi nasıl kullanabileceğini gösterir.
+Elde etmek istediğin sonucu yaz. Tek bir çevrimdışı aramada beceri rehberlerini, resmî MCP dizinini, topluluk depolarını ve Docker MCP ürünlerini tarayabilirsin. Paket, dosya üretmek ve denetlemek için yerelde kullanabileceğin 29 beceri de içerir. Sonuçlarda her adayın kaynağını görüp gereksinimlerini inceleyebilirsin.
 
-Örneğin baskıya çıkacak bir çıkartma sayfası için baskı PDF’i ile kesim SVG’sinin hizasını kontrol edebilirsin. Bir dokuma işi için tezgâha uygun sıra listesini ve desenin önizlemesini üretebilirsin. İkisini de denemek için örnek girdiler depoda bulunuyor.
+| Kaynak | İncelenen | Bu indirmede |
+| --- | ---: | --- |
+| Beceri kayıtları | 18.865 | 17.398 bağlantılı kayıt ve 17 paketlenmiş rehber |
+| Ek yayıncı rehberleri | 12 | 10 ek kayıt, 2 ana dizinde de var |
+| Resmî MCP dizini | 84.196 | 77.597 aranabilir sunucu adı |
+| Topluluk MCP depoları | 5.022 | 4.124 aranabilir depo |
+| Docker MCP Catalog | 315 | 265 aranabilir ürün |
+
+Beceri bağlantıları 657 farklı GitHub deposunu kapsıyor. Topluluk MCP depoları ayrı bir envanter. Paketlenmiş 17 rehber ve diğer 12 uzmanlık birlikte 29 yerel beceriyi oluşturuyor. MCP kayıtları bir sunucuyu bulmaya yarar. Kullanmak için ilgili sunucuya bağlanmak gerekir.
+
+Her kaynak kaydının yayına nasıl yansıdığını [beceri dökümünde](catalog/README.md) ve [MCP dökümünde](catalog/mcp.md) inceleyebilirsin.
 
 ## Terminalden dene
 
-Git ve Python 3.11 veya üstü gerekir. Arama, Python standart kütüphanesiyle çevrimdışı çalışır. Windows’ta Python 3.12 yüklüyse `python` yerine `py -3.12` yazabilirsin.
+ZIP dosyasını indirip bir klasöre çıkarabilir veya depoyu Git ile klonlayabilirsin. Çevrimdışı arama için Python 3.11 veya üstü yeterli. Windows’ta Python 3.12 yüklüyse `python` yerine `py -3.12` yazabilirsin.
 
 ```sh
 git clone https://github.com/ssyunuss/codex-skill-toolbox.git
 cd codex-skill-toolbox
+python lookup.py search "Blender" --limit 5
 python toolbox.py select "çıkartma baskı PDF ile SVG kesim çizgilerini kontrol et"
-python toolbox.py search "Blender" --limit 5 --json
+python lookup.py stats
 ```
 
 Yerel bir sonuçta gösterilen `SKILL.md` dosyasını aç. Katalog sonuçlarında yayıncı ve kaynak bağlantısı bulunur. Sonraki sayfa için `--offset`, belirli bir beceri klasöründe arama için `--skills-dir YOL` kullan. İş birkaç teslim içeriyorsa her biri için arama yapıp gereken becerileri birlikte kullanabilirsin.
+
+`python lookup.py batch examples/tasks.json planim` her teslim için arama yapar ve paralel yürütülebilecek işleri gösterir. Yalnızca topluluk sunucularını aramak için `python mcp_catalog.py search "maps" --source community --limit 10` kullan.
 
 ## Codex sohbetinde kullan
 
@@ -31,7 +44,9 @@ Yeni bir Codex sohbetinde isteğini şöyle yazabilirsin:
 
 Kurucu rehberi, arama programını, kataloğu ve örnekleri `~/.agents/skills/yerel-beceri-cantasi` altına kopyalar. Tek projeye kurmak için `python install.py --skills-dir "/proje/yolu/.agents/skills"` kullan. Aynı kurulum tekrar çalıştırılabilir. Farklı bir sürüme geçerken mevcut çanta klasörünü önce yedeğe taşı.
 
-## Çalıştırabileceğin beş beceri
+## Paketten bir beceriyi dene
+
+29 rehberin tümü [skills/](skills/) klasöründe. [Teslim aracı](workflows/README.md), dosya üreten 15 tarif ve iki inceleme işlemi içerir. Örneğin Pillow yüklüyken `python workflows/run.py delivery-workflow --input examples/page-handoff.json --output provalar` iki örnek sayfayı CBZ olarak paketler, arşivi yeniden açar ve sayfa sayısını denetler.
 
 | Beceri | Girdi | Çıktı |
 | --- | --- | --- |
@@ -40,6 +55,10 @@ Kurucu rehberi, arama programını, kataloğu ve örnekleri `~/.agents/skills/ye
 | [Braille baskı](skills/turkish-braille-embosser/SKILL.md) | Paketteki kabartma tablosuna uygun düz metin | Kabartma yazıcı için BRF ve Unicode kontrol kopyası |
 | [Sulama hidroliği](skills/irrigation-network-hydraulics/SKILL.md) | EPANET boru şebekesi senaryoları | Karşılaştırma için basınç ve debiler |
 | [Dokuma taslağı](skills/handloom-weaving-draft/SKILL.md) | Tahar, bağlantı, ayak sırası ve iplik renkleri | WIF taslağı, tezgâh sıraları ve PNG desen önizlemesi |
+| [Nota dizgisi](skills/musicxml-score-delivery/SKILL.md) | Özgün bir beste | Düzenlenebilir MusicXML, MIDI ve nota görünümü |
+| [Animasyon kontrolü](skills/local-vector-lottie-loop-review/SKILL.md) | Yerel vektör animasyonu | Döngüyü kontrol etmek için render edilen kareler |
+| [Referansla render karşılaştırma](skills/reference-render-review/SKILL.md) | Aynı açılardan referanslar ve aday görseller | Yan yana görüntüler ve işaretlenen noktaların ölçümleri |
+| [Çizgi roman sayfası](skills/translated-comic-page/SKILL.md) | Sayfa görseli ve çeviriler | Düzenlenebilir dizgi, birleştirilmiş sayfa ve CBZ |
 
 ![Örnekte turkuaz çözgü ve kehribar atkıyla oluşan dokuma deseni](examples/weaving/drawdown.png)
 
@@ -67,7 +86,7 @@ python3 -m venv .venv
 codex mcp add skill-toolbox -- "$PWD/.venv/bin/python" -I "$PWD/mcp/server.py"
 ```
 
-Depoyu bu konumda tutup yeni bir sohbet aç. Sunucu `select_for_task`, `search` ve `list_configured_servers` araçlarını sunar. Sonuncusu, kendi Codex yapılandırmandaki sunucu adlarıyla etkinlik durumlarını döndürür. Resmî MCP kataloğunda herkese açık bir konuyu aramak istersen kayıt komutunun sonuna `--enable-registry` ekle ve `search_mcp_registry` aracını çağır. Çevrimiçi arama, verdiğin konu metnini gönderir. Bağlantıyı `codex mcp remove skill-toolbox` ile kaldırabilirsin.
+Depoyu bu konumda tutup yeni bir sohbet aç. Yerel katalogları birlikte taramak için `search_all`, yalnızca beceri seçmek için `select_for_task` kullan. `list_configured_servers` kendi Codex yapılandırmandaki sunucu adlarını ve etkinlik durumlarını verir. Güncel resmî dizinde çevrimiçi arama için kayıt komutunun sonuna `--enable-registry` ekle ve `search_mcp_registry` aracına herkese açık bir konu ver. Bağlantıyı `codex mcp remove skill-toolbox` ile kaldırabilirsin.
 
 ## Kaynaklar ve katkı
 

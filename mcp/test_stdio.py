@@ -29,7 +29,8 @@ async def run() -> None:
                 await session.initialize()
                 tools = (await session.list_tools()).tools
                 assert {t.name for t in tools} == {
-                    "select_for_task", "search", "list_configured_servers", "search_mcp_registry"
+                    "select_for_task", "search", "list_configured_servers", "search_mcp_registry",
+                    "search_mcp_catalog", "search_all",
                 }
                 configured = await session.call_tool("list_configured_servers", {})
                 assert not configured.is_error and configured.structured_content == {"servers": [
@@ -40,6 +41,13 @@ async def run() -> None:
                 assert not project.is_error, project.content
                 matched_path = Path(project.structured_content["matches"][0]["path"])
                 assert matched_path.samefile(guide), (matched_path, guide)
+                directory = await session.call_tool("search_mcp_catalog", {"query": "blender", "source": "community"})
+                assert not directory.is_error and directory.structured_content["matches"]
+                docker = await session.call_tool("search_mcp_catalog", {"query": "cloudflare-docs", "source": "docker"})
+                assert not docker.is_error and docker.structured_content["matches"][0]["name"] == "cloudflare-docs"
+                combined = await session.call_tool("search_all", {"query": "blender", "limit": 1})
+                assert not combined.is_error and all(
+                    k in combined.structured_content for k in ("skills", "registry", "community", "docker"))
                 for name, args in [
                     ("select_for_task", {"task": "prepare a print-and-cut sticker sheet"}),
                     ("search", {"query": "handloom weaving draft"}),
@@ -48,7 +56,7 @@ async def run() -> None:
                     assert not result.is_error, result.content
                     payload = result.structured_content
                     assert payload["total"] >= 1 and len(payload["matches"]) == 1, payload
-    print("stdio verified: discovery, local selection, project skill search, config privacy, offline registry")
+    print("stdio verified: discovery, project skill search, combined lookup, offline MCP catalog, config privacy, offline registry")
 
 
 if __name__ == "__main__":

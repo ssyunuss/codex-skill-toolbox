@@ -1,0 +1,13 @@
+{
+  "target": "Moon (301)",
+  "localTime": "2026-03-20T19:00:00+00:00",
+  "utcTime": "2026-03-20T19:00:00+00:00",
+  "latitudeNorthDeg": 51.4779,
+  "longitudeEastDeg": 0.0,
+  "heightMetres": 46.0,
+  "azimuthDegTrueNorthClockwise": 272.667610686,
+  "elevationDegAirless": 12.767819999,
+  "compassDirection": "batı",
+  "horizon": "above",
+  "sourceURL": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27301%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&SITE_COORD=%270.0%2C51.4779%2C0.046%27&TIME_TYPE=%27UT%27&TLIST_TYPE=%27CAL%27&TLIST=%272026-03-20+19%3A00%3A00%27&QUANTITIES=%274%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27&TIME_DIGITS=%27SECONDS%27&EXTRA_PREC=%27YES%27"
+}

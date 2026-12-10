@@ -1,0 +1,6 @@
+{
+  "__file": "wp_block",
+  "title": "Hizmet bölümü · Ürün fotoğrafı düzenleme",
+  "content": "<!-- wp:group {\"layout\":{\"type\":\"constrained\"}} -->\n<div class=\"wp-block-group\"><!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Ürün fotoğraflarınızı mağazaya hazırlayın</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Bir ürünün farklı açılardan çekilmiş karelerini aynı beyaz zeminde ve eşit ölçülerde sunun. Ziyaretçiler görseller arasında geçerken ürünü kolayca karşılaştırabilir.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:buttons -->\n<div class=\"wp-block-buttons\"><!-- wp:button -->\n<div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"#teslim-kapsami\">Teslim içeriğini incele</a></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n\n<!-- wp:heading {\"level\":3,\"anchor\":\"teslim-kapsami\"} -->\n<h3 class=\"wp-block-heading\" id=\"teslim-kapsami\">Teslim içeriği</h3>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Her ürün için mağazanıza yükleyebileceğiniz bir WebP dosyası ve sonraki düzenlemelerde kullanabileceğiniz yüksek çözünürlüklü bir PNG alın.</p>\n<!-- /wp:paragraph --></div>\n<!-- /wp:group -->",
+  "syncStatus": "unsynced"
+}

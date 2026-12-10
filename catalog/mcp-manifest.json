@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "classification": "public-identity-and-topic-v1",
+  "sources": {
+    "registry": {
+      "snapshot_records": 84196,
+      "fetched_at": "2026-12-08T20:46:03+00:00",
+      "mixed_publishers_screened": 1426,
+      "counts": {
+        "included": 77597,
+        "needs_scope_review": 2351,
+        "private_or_internal": 21,
+        "scope_or_sensitive": 2157,
+        "unclassified": 2070
+      },
+      "file": "mcp-registry.json.gz",
+      "file_sha256": "50f837a543a263a288a4ce9bceb10ee9f8d09785d7c3b035b1128939a0b3f0bc",
+      "input_sha256": "25e7ae9343b78a3a0c05975ed48654964d7094599785c826c26fb1d039e1785d",
+      "identity_set_sha256": "bab2254b722bb7f8581aa201be9a1975fb01563c344315abfbb61ae9552a84f8"
+    },
+    "community": {
+      "snapshot_records": 5022,
+      "fetched_at": "2026-12-08T20:11:59.296439+00:00",
+      "mixed_publishers_screened": 292,
+      "counts": {
+        "included": 4124,
+        "needs_scope_review": 169,
+        "private_or_internal": 3,
+        "scope_or_sensitive": 653,
+        "unclassified": 73
+      },
+      "file": "mcp-community.json.gz",
+      "file_sha256": "0b9bf791f82280518c91d75fb3b55c1648efab0e110e939b260cde054fa39050",
+      "input_sha256": "b52f6fa1fc2ca4ce73232361317e54821be8ea1386c7f9deb099a4c9b38c1f63",
+      "identity_set_sha256": "54e5cbe640325af858e78e0c2b4cd37cc5900a6d4c877c25505ebec6766a0084"
+    },
+    "docker": {
+      "snapshot_records": 315,
+      "fetched_at": "2026-12-10T10:46:45Z",
+      "counts": {
+        "included": 265,
+        "needs_scope_review": 27,
+        "prior_scope_review": 3,
+        "scope_or_sensitive": 15,
+        "unclassified": 5
+      },
+      "file": "mcp-docker.json.gz",
+      "file_sha256": "0b206d5324163d4869e286e49a19012e092318d36cdfe5635138bcc4fd3362ef",
+      "input_sha256": "4c40c9f3419026069705bf031a962fe09f9961f391082a5cc5f2b04420eb8d82",
+      "identity_set_sha256": "129f97831fcc631b4ebc706dd0383bba4526bc322f854db93dbca20a6d0c9478",
+      "historical_retained_product_ids": 309,
+      "historical_capture_sha256": "6e8a297229ed80ea64af82474840c836db09d5ae76a53747d4d9d11c965891d9",
+      "historical_fetched_at": "2026-12-09T09:07:05.634884+00:00",
+      "raw_products_with_repository": 236,
+      "raw_distinct_repositories": 185,
+      "raw_overlap_community": 56,
+      "published_products_with_repository": 193,
+      "published_distinct_repositories": 145,
+      "published_overlap_community": 42
+    }
+  },
+  "coverage_ledger": {
+    "file": "mcp-coverage-ledger.json.gz",
+    "file_sha256": "3d96b25a52e41677de4b449242d38e04b6fcd2785f0f54f7254029f1d75ddacc",
+    "excluded_records": 7547
+  }
+}

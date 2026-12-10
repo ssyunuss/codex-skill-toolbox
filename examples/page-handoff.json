@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "id": "assemble",
+      "skill": "ordered-cbz-export",
+      "job": {"title": "Production proofs", "pages": ["weaving/drawdown.png", "vector/overlay.png"]}
+    },
+    {
+      "id": "inspect",
+      "skill": "mixed-delivery-inspection",
+      "job": {"files": [{"path": "@assemble/book.cbz", "expect": {"pages": 2}}]}
+    }
+  ]
+}

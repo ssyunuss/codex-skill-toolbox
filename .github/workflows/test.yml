@@ -18,7 +18,10 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - name: Install optional tools for integration tests
         if: matrix.python == '3.12'
-        run: python -m pip install -r mcp/requirements.txt -r skills/vector-print-cut-preflight/requirements-proof.txt -r skills/volunteer-shift-planner/requirements.txt -r skills/handloom-weaving-draft/requirements.txt
+        run: python -m pip install -r mcp/requirements.txt -r skills/vector-print-cut-preflight/requirements-proof.txt -r skills/volunteer-shift-planner/requirements.txt -r skills/handloom-weaving-draft/requirements.txt openpyxl==3.1.5
+      - name: Check delivery outputs and invoice data types
+        if: matrix.python == '3.12'
+        run: python -m unittest discover -s tests -p test_delivery.py -v
       - name: Call the MCP server over stdio
         if: matrix.python == '3.12'
         run: python -I mcp/test_stdio.py

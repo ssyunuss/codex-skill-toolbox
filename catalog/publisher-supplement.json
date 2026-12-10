@@ -1,0 +1,153 @@
+{
+  "input_receipts": 12,
+  "overlap_with_primary": 2,
+  "overlap_sha256": [
+    "650b0f71365f36837e880fdd679875993bae3326b847affd9c6fdaa624fa4d6d",
+    "77f30460e879d23aa4f3ec6a1acf836e16a893a91fad25e56ef567089ee893fd"
+  ],
+  "additional_candidates": 10,
+  "published": 10,
+  "withheld": 0,
+  "duplicate_receipts": 0,
+  "verification": {
+    "live_content_match": 9,
+    "historical_receipt": 1
+  },
+  "items": [
+    {
+      "name": "dlazy-video-translate",
+      "publisher": "clawhub.ai",
+      "sha256": "3e153e0c6a6d65b25de8f8e2103ce6b825dc974a89c51b15a51624bb84fa206b",
+      "url": "https://clawhub.ai/api/v1/skills/dlazy-video-translate/file?path=SKILL.md&version=1.0.41",
+      "reference": "publisher_document",
+      "topics": [
+        "translation",
+        "video"
+      ],
+      "collection": "publisher_supplement",
+      "verification": "live_content_match",
+      "version": "1.0.41"
+    },
+    {
+      "name": "subtitle-qc",
+      "publisher": "clawhub.ai",
+      "sha256": "84f98c4e8fb37252b5cbf32d5f838f47d0045231b357f7c4b53b0778d421cdbb",
+      "url": "https://clawhub.ai/api/v1/skills/subtitle-qc/file?path=SKILL.md&version=1.0.0",
+      "reference": "publisher_document",
+      "topics": [
+        "audio",
+        "video"
+      ],
+      "collection": "publisher_supplement",
+      "verification": "live_content_match",
+      "version": "1.0.0"
+    },
+    {
+      "name": "translate",
+      "publisher": "clawhub.ai",
+      "sha256": "f9adde44128b2e3507c857f17ad4756db22c4c08ef0df0c2a63e5c93e6a0941c",
+      "url": "https://clawhub.ai/api/v1/skills/translate/file?path=SKILL.md&version=1.0.2",
+      "reference": "publisher_document",
+      "topics": [
+        "translation",
+        "typography",
+        "audio",
+        "video",
+        "writing",
+        "law"
+      ],
+      "collection": "publisher_supplement",
+      "verification": "live_content_match",
+      "version": "1.0.2"
+    },
+    {
+      "name": "lancedb",
+      "publisher": "docs.lancedb.com",
+      "sha256": "0beb0a3e837cb205f8a6a767677a40693d4f27b6e491cada641806df525a2d24",
+      "url": "https://docs.lancedb.com/.well-known/skills/lancedb/SKILL.md",
+      "reference": "publisher_document",
+      "topics": [],
+      "collection": "publisher_supplement",
+      "verification": "live_content_match"
+    },
+    {
+      "name": "turso",
+      "publisher": "docs.turso.tech",
+      "sha256": "9d462eb7648e3e11aebfdfb3b68d4e06c6f4f4c95c4849e931e66919cf971b94",
+      "url": "https://docs.turso.tech/.well-known/skills/turso/SKILL.md",
+      "reference": "publisher_document",
+      "topics": [
+        "database"
+      ],
+      "collection": "publisher_supplement",
+      "verification": "live_content_match"
+    },
+    {
+      "name": "mintlify",
+      "publisher": "mintlify.com",
+      "sha256": "ac1654e3023d3ea8ce7383dccad2faaa6443062463a328d742502398cd365d5a",
+      "url": "https://mintlify.com/docs/.well-known/skills/mintlify/SKILL.md",
+      "reference": "publisher_document",
+      "topics": [
+        "documentation",
+        "javascript"
+      ],
+      "collection": "publisher_supplement",
+      "verification": "historical_receipt"
+    },
+    {
+      "name": "open-agreements",
+      "publisher": "openagreements.org",
+      "sha256": "68266b07636504480e6546d359f184ffd9d72f256e5737dae1a5d5611ac24e3c",
+      "url": "https://openagreements.org/.well-known/agent-skills/open-agreements.zip",
+      "reference": "publisher_package",
+      "topics": [
+        "law"
+      ],
+      "collection": "publisher_supplement",
+      "verification": "live_content_match"
+    },
+    {
+      "name": "audio-srt-workflow",
+      "publisher": "skills.volces.com",
+      "sha256": "72acb73af70faae2e970bfe607ef96eb105ddfae7c9ba6098cf64ece89193b4c",
+      "url": "https://skills.volces.com/api/v1/download?slug=audio-srt-workflow&version=0.1.2",
+      "reference": "publisher_package",
+      "topics": [
+        "audio",
+        "video",
+        "automation"
+      ],
+      "collection": "publisher_supplement",
+      "verification": "live_content_match",
+      "version": "0.1.2"
+    },
+    {
+      "name": "subtitle",
+      "publisher": "skills.volces.com",
+      "sha256": "f8015d33fe2408605a5524f5beb61e50a5a5db780447ba9d749b1a802450b349",
+      "url": "https://skills.volces.com/api/v1/download?slug=subtitle&version=1.0.1",
+      "reference": "publisher_package",
+      "topics": [
+        "audio",
+        "video"
+      ],
+      "collection": "publisher_supplement",
+      "verification": "live_content_match",
+      "version": "1.0.1"
+    },
+    {
+      "name": "subtitle-sync-tool",
+      "publisher": "skills.volces.com",
+      "sha256": "39a97f7ab1f2e8b7827a2921e4496b5cf6a02d2c2ff852a8c6fceb47b3583e41",
+      "url": "https://skills.volces.com/api/v1/download?slug=subtitle-sync-tool&version=1.0.0",
+      "reference": "publisher_package",
+      "topics": [
+        "audio"
+      ],
+      "collection": "publisher_supplement",
+      "verification": "live_content_match",
+      "version": "1.0.0"
+    }
+  ]
+}

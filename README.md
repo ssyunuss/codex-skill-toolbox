@@ -1,23 +1,36 @@
 # Codex Skill Toolbox
 
-[Runnable examples](examples/) · [MIT license](LICENSE)
+[Download ZIP](https://github.com/ssyunuss/codex-skill-toolbox/archive/refs/heads/main.zip) · [Runnable examples](examples/) · [MIT license](LICENSE)
 
-Describe the result you want. The toolbox searches the skills on your machine and a catalog of 1,844 guides from 54 source repositories. It shows which guides you can open locally, where to find the others, and how to combine them for a task.
+Describe the result you want. A single offline search finds skill guides, official MCP Registry listings, community repositories and Docker MCP products. The download also contains 29 local skills for creating and checking files. Each search result identifies its source so you can open the guide, check the requirements and choose a tool.
 
-For example, a designer preparing a sticker sheet can find the print-and-cut skill, check a PDF against the cutter SVG, and hand off both files. A weaver can turn a threading and treadling plan into a loom draft. Both workflows include inputs you can try.
+| Inventory | Reviewed | In this download |
+| --- | ---: | --- |
+| Skill records | 18,865 | 17,398 linked records and 17 bundled guides |
+| Additional publisher guides | 12 | 10 additional records, 2 also in the primary index |
+| Official MCP Registry | 84,196 | 77,597 searchable server names |
+| Community MCP repositories | 5,022 | 4,124 searchable repositories |
+| Docker MCP Catalog | 315 | 265 searchable products |
+
+The skill links cover 657 distinct GitHub repositories. The community MCP repository count comes from a separate inventory. The 17 bundled guides and 12 additional specialties make up the 29 local skills. MCP listings help you find a server. Using one requires a connection to that server.
+
+See how every source record is accounted for in the [skill inventory](catalog/README.md) and the [MCP inventory](catalog/mcp.md).
 
 ## Try it from a terminal
 
-You need Git and Python 3.11 or newer. Search works offline with the Python standard library. On Windows you can use `py -3.12` in place of `python` if that interpreter is installed.
+Download and extract the ZIP, or clone the repository with Git. Offline search needs only Python 3.11 or newer. On Windows you can use `py -3.12` in place of `python` if that interpreter is installed.
 
 ```sh
 git clone https://github.com/ssyunuss/codex-skill-toolbox.git
 cd codex-skill-toolbox
+python lookup.py search "Blender" --limit 5
 python toolbox.py select "check a sticker sheet PDF and its SVG cut lines"
-python toolbox.py search "Blender" --limit 5 --json
+python lookup.py stats
 ```
 
 Open the `SKILL.md` path for an installed match. A catalog match includes the publisher and a source link. Use `--offset` for the next page or `--skills-dir PATH` to search a specific skills directory. For a task with several deliverables, search each part and combine the guides that cover it.
+
+Run `python lookup.py batch examples/tasks.json my-plan` to search once per deliverable and see which tasks can run in parallel. For server listings from just one snapshot, run `python mcp_catalog.py search "maps" --source community --limit 10`.
 
 ## Use it in Codex
 
@@ -31,7 +44,9 @@ Open a new Codex chat and type, for example:
 
 The installer copies the guide, search program, catalog and examples into `~/.agents/skills/yerel-beceri-cantasi`. To install for one project, pass its skills directory with `python install.py --skills-dir "/path/to/project/.agents/skills"`. Repeating an identical install is safe. To replace a different version, move the existing toolbox directory to a backup first.
 
-## Five runnable skills
+## Try a bundled skill
+
+All 29 guides live under [skills/](skills/). The [delivery runner](workflows/README.md) includes 15 file-producing recipes plus two read-only checks. For example, `python workflows/run.py delivery-workflow --input examples/page-handoff.json --output proofs` assembles two example pages into a CBZ, reopens it and checks the page count. Install Pillow for this example.
 
 | Skill | Input | Output |
 | --- | --- | --- |
@@ -40,6 +55,10 @@ The installer copies the guide, search program, catalog and examples into `~/.ag
 | [Braille embossing](skills/turkish-braille-embosser/SKILL.md) | Plain text for the included grade 1 table | Embosser-ready BRF and a Unicode proof |
 | [Irrigation hydraulics](skills/irrigation-network-hydraulics/SKILL.md) | EPANET pipe network scenarios | Pressures and flows for comparison |
 | [Weaving draft](skills/handloom-weaving-draft/SKILL.md) | Threading, tie-up, treadling and yarn colors | WIF draft, loom rows and a PNG drawdown |
+| [Music engraving](skills/musicxml-score-delivery/SKILL.md) | An original score | Editable MusicXML, MIDI and a rendered score |
+| [Animation review](skills/local-vector-lottie-loop-review/SKILL.md) | A local vector animation | Rendered frames for checking the loop |
+| [Reference render review](skills/reference-render-review/SKILL.md) | Paired reference and candidate views | Comparison boards and landmark measurements |
+| [Comic page delivery](skills/translated-comic-page/SKILL.md) | A page image and supplied translations | Editable lettering, composited page and CBZ |
 
 ![Teal warp and amber weft in the example pointed twill](examples/weaving/drawdown.png)
 
@@ -67,7 +86,7 @@ python3 -m venv .venv
 codex mcp add skill-toolbox -- "$PWD/.venv/bin/python" -I "$PWD/mcp/server.py"
 ```
 
-Keep the checkout at this location, then open a new chat. The server offers `select_for_task`, `search`, and `list_configured_servers`. The last tool returns names and enabled flags from your own Codex configuration. To also look up a public topic in the official MCP Registry, append `--enable-registry` to the registration command and call `search_mcp_registry`. The online lookup sends the topic you supply. Remove the connection with `codex mcp remove skill-toolbox`.
+Keep the checkout at this location, then open a new chat. Use `search_all` for the offline catalogs, `select_for_task` for skills, or `list_configured_servers` for names and enabled flags from your own Codex configuration. To query the live official MCP Registry, append `--enable-registry` to the registration command and call `search_mcp_registry` with a public topic. Remove the connection with `codex mcp remove skill-toolbox`.
 
 ## Sources and contributions
 

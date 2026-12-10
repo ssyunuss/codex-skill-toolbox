@@ -1,0 +1,41 @@
+[
+  {
+    "id": "tiles-b",
+    "title": "Six ceramic tiles",
+    "type": "book",
+    "author": [
+      {
+        "family": "Example",
+        "given": "A."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2001
+        ]
+      ]
+    },
+    "edition": "1",
+    "publisher": "Example Press"
+  },
+  {
+    "id": "tiles-2",
+    "title": "Six ceramic tiles",
+    "type": "book",
+    "author": [
+      {
+        "family": "Example",
+        "given": "A."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2011
+        ]
+      ]
+    },
+    "edition": "2"
+  }
+]
